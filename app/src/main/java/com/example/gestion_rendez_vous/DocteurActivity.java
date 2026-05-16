@@ -16,11 +16,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 // Espace du docteur : consultation et traitement des rendez-vous recus.
@@ -81,12 +82,14 @@ public class DocteurActivity extends AppCompatActivity implements AppointmentAda
         // Charge les rendez-vous destines au docteur connecte.
         firestore.collection("appointments")
                 .whereEqualTo("doctorId", currentUser.getUid())
-                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     appointments.clear();
 
-                    for (DocumentSnapshot document : queryDocumentSnapshots) {
+                    List<DocumentSnapshot> appointmentDocuments = new ArrayList<>(queryDocumentSnapshots.getDocuments());
+                    sortAppointmentsByCreatedAt(appointmentDocuments);
+
+                    for (DocumentSnapshot document : appointmentDocuments) {
                         appointments.add(new Appointment(
                                 getStringOrDefault(document, "id", document.getId()),
                                 getStringOrDefault(document, "patientName", "Patient"),
@@ -105,6 +108,26 @@ public class DocteurActivity extends AppCompatActivity implements AppointmentAda
                     updateEmptyState();
                     Toast.makeText(this, "Impossible de charger les rendez-vous", Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    private void sortAppointmentsByCreatedAt(List<DocumentSnapshot> appointmentDocuments) {
+        // Tri cote Java pour eviter un index Firestore composite doctorId + createdAt.
+        Collections.sort(appointmentDocuments, (firstDocument, secondDocument) -> {
+            Timestamp firstCreatedAt = firstDocument.getTimestamp("createdAt");
+            Timestamp secondCreatedAt = secondDocument.getTimestamp("createdAt");
+
+            if (firstCreatedAt == null && secondCreatedAt == null) {
+                return 0;
+            }
+            if (firstCreatedAt == null) {
+                return 1;
+            }
+            if (secondCreatedAt == null) {
+                return -1;
+            }
+
+            return secondCreatedAt.compareTo(firstCreatedAt);
+        });
     }
 
     @Override

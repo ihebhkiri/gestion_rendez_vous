@@ -18,11 +18,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -179,8 +179,6 @@ public class PatientHomeActivity extends AppCompatActivity {
         // Charge le dernier rendez-vous cree par ce patient.
         firestore.collection("appointments")
                 .whereEqualTo("patientId", currentUser.getUid())
-                .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(1)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     if (queryDocumentSnapshots.isEmpty()) {
@@ -188,13 +186,34 @@ public class PatientHomeActivity extends AppCompatActivity {
                         return;
                     }
 
-                    DocumentSnapshot appointment = queryDocumentSnapshots.getDocuments().get(0);
-                    showAppointment(appointment);
+                    DocumentSnapshot latestAppointment = findLatestAppointment(queryDocumentSnapshots.getDocuments());
+                    showAppointment(latestAppointment);
                 })
                 .addOnFailureListener(exception -> {
                     showAppointmentErrorState();
                     Toast.makeText(this, "Impossible de charger le rendez-vous", Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    private DocumentSnapshot findLatestAppointment(List<DocumentSnapshot> appointmentDocuments) {
+        // Tri simple cote Java pour eviter un index Firestore composite patientId + createdAt.
+        DocumentSnapshot latestAppointment = appointmentDocuments.get(0);
+
+        for (DocumentSnapshot appointment : appointmentDocuments) {
+            Timestamp currentCreatedAt = appointment.getTimestamp("createdAt");
+            Timestamp latestCreatedAt = latestAppointment.getTimestamp("createdAt");
+
+            if (latestCreatedAt == null) {
+                latestAppointment = appointment;
+                continue;
+            }
+
+            if (currentCreatedAt != null && currentCreatedAt.compareTo(latestCreatedAt) > 0) {
+                latestAppointment = appointment;
+            }
+        }
+
+        return latestAppointment;
     }
 
     private void showAppointment(DocumentSnapshot appointment) {
