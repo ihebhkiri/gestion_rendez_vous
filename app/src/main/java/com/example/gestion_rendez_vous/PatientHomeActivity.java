@@ -235,6 +235,12 @@ public class PatientHomeActivity extends AppCompatActivity {
         if ("pending".equals(status)) {
             return specialty + " - En attente";
         }
+        if ("accepted".equals(status)) {
+            return specialty + " - Accepte";
+        }
+        if ("refused".equals(status)) {
+            return specialty + " - Refuse";
+        }
 
         return specialty;
     }
