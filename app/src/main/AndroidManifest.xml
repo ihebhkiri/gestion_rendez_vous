@@ -18,6 +18,9 @@
             android:name=".AdminActivity"
             android:exported="false" />
         <activity
+            android:name=".BookAppointmentActivity"
+            android:exported="false" />
+        <activity
             android:name=".PatientHomeActivity"
             android:exported="false" />
         <activity

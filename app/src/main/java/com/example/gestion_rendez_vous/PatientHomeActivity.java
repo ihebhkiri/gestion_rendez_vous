@@ -99,9 +99,11 @@ public class PatientHomeActivity extends AppCompatActivity {
                 Toast.makeText(this, "Notifications a ajouter", Toast.LENGTH_SHORT).show()
         );
 
-        cardBookAppointment.setOnClickListener(view ->
-                Toast.makeText(this, "Prise de rendez-vous a ajouter", Toast.LENGTH_SHORT).show()
-        );
+        cardBookAppointment.setOnClickListener(view -> {
+            // Ouvre le formulaire qui cree un document dans appointments.
+            Intent intent = new Intent(PatientHomeActivity.this, BookAppointmentActivity.class);
+            startActivity(intent);
+        });
 
         buttonAppointmentDetails.setOnClickListener(view ->
                 Toast.makeText(this, "Details du rendez-vous a ajouter", Toast.LENGTH_SHORT).show()
