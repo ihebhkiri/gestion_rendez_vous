@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8F9FB"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="32dp"
+        android:paddingBottom="32dp">
+
+        <!-- Logo medical de l'application -->
+
+        <FrameLayout
+            android:id="@+id/logoContainer"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_logo_circle"
+            android:elevation="6dp">
+
+            <ImageView
+                android:id="@+id/imageLogo"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_login_stethoscope"
+                app:tint="#0061A4" />
+
+        </FrameLayout>
+
+        <!-- Presentation de MediRendezVous -->
+        <TextView
+            android:id="@+id/textAppName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:drawablePadding="6dp"
+            android:drawableTint="#707883"
+            android:gravity="center"
+            android:text="MediRendezVous"
+            android:textColor="#191C1E"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <!-- Sous-titre -->
+        <TextView
+            android:id="@+id/textSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Gérez vos rendez-vous médicaux simplement"
+            android:textColor="#404752"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- Description -->
+        <TextView
+            android:id="@+id/textDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Une plateforme pour les patients, médecins et administrateurs"
+            android:textColor="#404752"
+            android:textSize="16sp" />
+
+        <!-- Espace avant les boutons -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="56dp" />
+
+        <!-- Actions principales : connexion et inscription patient -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonLogin"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="40dp"
+            android:text="Se connecter"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:backgroundTint="#0061A4"
+            app:cornerRadius="22dp"
+            app:icon="@drawable/ic_login"
+            app:iconGravity="textStart"
+            app:iconPadding="14dp"
+            app:iconSize="24dp"
+            app:iconTint="#FFFFFF" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonSignupPatient"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Créer un compte Patient"
+            android:textAllCaps="false"
+            android:textColor="#00497D"
+            android:textSize="16sp"
+            android:textStyle="bold"
+
+            app:backgroundTint="#D1E4FF"
+            app:cornerRadius="22dp"
+            app:icon="@drawable/ic_login_person_add"
+            app:iconGravity="textStart"
+            app:iconPadding="14dp"
+            app:iconSize="24dp"
+            app:iconTint="#00497D" />
+
+        <!-- Note expliquant que les comptes medecins sont crees par l'administration -->
+        <TextView
+            android:id="@+id/textDoctorNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:gravity="center"
+            android:text="Les comptes médecins sont créés par l’administrateur"
+            android:textColor="#707883"
+            android:textSize="12sp"
+            android:drawableStart="@drawable/ic_info"
+            android:drawablePadding="6dp"
+            android:drawableTint="#707883" />
+
+    </LinearLayout>
+
+</ScrollView>

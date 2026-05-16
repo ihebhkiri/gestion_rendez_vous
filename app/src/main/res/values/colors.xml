@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="medir_primary">#0061A4</color>
+    <color name="medir_background">#F8F9FB</color>
+    <color name="medir_text_primary">#191C1E</color>
+    <color name="medir_text_secondary">#404752</color>
+    <color name="medir_light_blue">#D1E4FF</color>
+    <color name="medir_grey">#707883</color>
+    <color name="medir_surface">#FFFFFF</color>
+    <color name="medir_input_stroke">#BFC7D4</color>
+    <color name="medir_green">#006e1c</color>
+</resources>
