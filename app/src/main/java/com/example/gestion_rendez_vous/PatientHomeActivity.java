@@ -20,7 +20,9 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +37,9 @@ public class PatientHomeActivity extends AppCompatActivity {
     private ImageButton buttonNotifications;
     private MaterialCardView cardBookAppointment;
     private MaterialButton buttonAppointmentDetails;
+    private TextView textAppointmentDateTime;
+    private TextView textAppointmentDoctor;
+    private TextView textAppointmentSpecialty;
     private RecyclerView recyclerRecentDoctors;
     private LinearLayout  navHome;
     private LinearLayout  navSchedule;
@@ -65,6 +70,13 @@ public class PatientHomeActivity extends AppCompatActivity {
         loadConnectedPatientName();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Recharge le dernier rendez-vous apres le retour depuis BookAppointmentActivity.
+        loadLatestAppointment();
+    }
+
     private void bindViews() {
         // Recupere les vues principales de l'ecran patient.
         textGreeting = findViewById(R.id.textGreeting);
@@ -72,6 +84,9 @@ public class PatientHomeActivity extends AppCompatActivity {
         buttonNotifications = findViewById(R.id.buttonNotifications);
         cardBookAppointment = findViewById(R.id.cardBookAppointment);
         buttonAppointmentDetails = findViewById(R.id.buttonAppointmentDetails);
+        textAppointmentDateTime = findViewById(R.id.textAppointmentDateTime);
+        textAppointmentDoctor = findViewById(R.id.textAppointmentDoctor);
+        textAppointmentSpecialty = findViewById(R.id.textAppointmentSpecialty);
         recyclerRecentDoctors = findViewById(R.id.recyclerRecentDoctors);
         navHome = findViewById(R.id.navHome);
         navSchedule = findViewById(R.id.navSchedule);
@@ -151,7 +166,77 @@ public class PatientHomeActivity extends AppCompatActivity {
                     Toast.makeText(this, "Impossible de charger le nom patient", Toast.LENGTH_SHORT).show();
                 });
 
-        // TODO Projet etudiant : charger les rendez-vous depuis appointments avec patientId == uid.
+    }
+
+    private void loadLatestAppointment() {
+        FirebaseUser currentUser = firebaseAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            redirectToLogin();
+            return;
+        }
+
+        // Charge le dernier rendez-vous cree par ce patient.
+        firestore.collection("appointments")
+                .whereEqualTo("patientId", currentUser.getUid())
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (queryDocumentSnapshots.isEmpty()) {
+                        showEmptyAppointmentState();
+                        return;
+                    }
+
+                    DocumentSnapshot appointment = queryDocumentSnapshots.getDocuments().get(0);
+                    showAppointment(appointment);
+                })
+                .addOnFailureListener(exception -> {
+                    showAppointmentErrorState();
+                    Toast.makeText(this, "Impossible de charger le rendez-vous", Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void showAppointment(DocumentSnapshot appointment) {
+        String doctorName = getStringOrDefault(appointment, "doctorName", "Docteur");
+        String specialty = getStringOrDefault(appointment, "specialty", "Specialite non precisee");
+        String date = getStringOrDefault(appointment, "date", "Date non precisee");
+        String time = getStringOrDefault(appointment, "time", "Heure non precisee");
+        String status = getStringOrDefault(appointment, "status", "");
+
+        textAppointmentDateTime.setText(date + " \u00e0 " + time);
+        textAppointmentDoctor.setText(doctorName);
+        textAppointmentSpecialty.setText(formatSpecialtyWithStatus(specialty, status));
+    }
+
+    private void showEmptyAppointmentState() {
+        textAppointmentDateTime.setText("Aucun rendez-vous prevu");
+        textAppointmentDoctor.setText("Prenez votre premier rendez-vous");
+        textAppointmentSpecialty.setText("En attente");
+    }
+
+    private void showAppointmentErrorState() {
+        textAppointmentDateTime.setText("Rendez-vous indisponible");
+        textAppointmentDoctor.setText("Impossible de charger les donnees");
+        textAppointmentSpecialty.setText("Reessayez plus tard");
+    }
+
+    private String getStringOrDefault(DocumentSnapshot documentSnapshot, String fieldName, String defaultValue) {
+        String value = documentSnapshot.getString(fieldName);
+
+        if (value == null || value.trim().isEmpty()) {
+            return defaultValue;
+        }
+
+        return value.trim();
+    }
+
+    private String formatSpecialtyWithStatus(String specialty, String status) {
+        if ("pending".equals(status)) {
+            return specialty + " - En attente";
+        }
+
+        return specialty;
     }
 
     private String extractFirstName(String fullName) {
