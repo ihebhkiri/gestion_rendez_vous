@@ -60,9 +60,10 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Notifications"
             android:padding="10dp"
-            android:src="@drawable/ic_info"
+            android:src="@drawable/ic_logout"
             app:tint="@color/medir_primary" />
     </LinearLayout>
+
 
     <!-- Contenu principal scrollable de l'espace patient -->
     <androidx.core.widget.NestedScrollView
@@ -324,7 +325,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Liste horizontale des medecins consultes recemment -->
+            <!-- Liste horizontale des medecins disponibles dans Firestore -->
             <TextView
                 android:id="@+id/textRecentDoctorsTitle"
                 android:layout_width="match_parent"
@@ -332,7 +333,7 @@
                 android:layout_marginStart="20dp"
                 android:layout_marginTop="40dp"
                 android:layout_marginEnd="20dp"
-                android:text="Médecins consultés récemment"
+                android:text="Médecins disponibles"
                 android:textColor="@color/medir_text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />

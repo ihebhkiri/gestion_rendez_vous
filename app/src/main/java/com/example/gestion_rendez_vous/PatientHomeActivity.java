@@ -33,7 +33,6 @@ public class PatientHomeActivity extends AppCompatActivity {
     private FirebaseAuth firebaseAuth;
     private FirebaseFirestore firestore;
     private TextView textGreeting;
-    private EditText editTextSearch;
     private ImageButton buttonNotifications;
     private MaterialCardView cardBookAppointment;
     private MaterialButton buttonAppointmentDetails;
@@ -41,6 +40,8 @@ public class PatientHomeActivity extends AppCompatActivity {
     private TextView textAppointmentDoctor;
     private TextView textAppointmentSpecialty;
     private RecyclerView recyclerRecentDoctors;
+    private DoctorAdapter doctorAdapter;
+    private final List<Doctor> doctors = new ArrayList<>();
     private LinearLayout  navHome;
     private LinearLayout  navSchedule;
     private LinearLayout  navRecords;
@@ -80,7 +81,6 @@ public class PatientHomeActivity extends AppCompatActivity {
     private void bindViews() {
         // Recupere les vues principales de l'ecran patient.
         textGreeting = findViewById(R.id.textGreeting);
-        editTextSearch = findViewById(R.id.editTextSearch);
         buttonNotifications = findViewById(R.id.buttonNotifications);
         cardBookAppointment = findViewById(R.id.cardBookAppointment);
         buttonAppointmentDetails = findViewById(R.id.buttonAppointmentDetails);
@@ -95,24 +95,52 @@ public class PatientHomeActivity extends AppCompatActivity {
     }
 
     private void setupRecentDoctors() {
-        // Donnees temporaires en attendant le chargement depuis Firestore.
-        List<Doctor> doctors = new ArrayList<>();
-        doctors.add(new Doctor("Dr. Dubois", "Generaliste"));
-        doctors.add(new Doctor("Dr. Leroux", "Dermatologue"));
-
-        DoctorAdapter adapter = new DoctorAdapter(doctors);
+        doctorAdapter = new DoctorAdapter(doctors);
         // Liste horizontale comme dans la maquette HTML.
         recyclerRecentDoctors.setLayoutManager(
                 new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         );
-        recyclerRecentDoctors.setAdapter(adapter);
+        recyclerRecentDoctors.setAdapter(doctorAdapter);
+        loadDoctorsFromFirestore();
+    }
+
+    private void loadDoctorsFromFirestore() {
+        // Charge tous les docteurs crees par l'admin depuis la collection users.
+        firestore.collection("users")
+                .whereEqualTo("role", "docteur")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    doctors.clear();
+
+                    for (DocumentSnapshot document : queryDocumentSnapshots) {
+                        String uid = document.getString("uid");
+                        String fullName = document.getString("fullName");
+                        String specialty = document.getString("specialty");
+
+                        if (uid == null || uid.trim().isEmpty()) {
+                            uid = document.getId();
+                        }
+                        if (fullName == null || fullName.trim().isEmpty()) {
+                            fullName = "Docteur";
+                        }
+                        if (specialty == null || specialty.trim().isEmpty()) {
+                            specialty = "Specialite non precisee";
+                        }
+
+                        doctors.add(new Doctor(uid, fullName.trim(), specialty.trim()));
+                    }
+
+                    doctorAdapter.notifyDataSetChanged();
+                })
+                .addOnFailureListener(exception -> {
+                    doctors.clear();
+                    doctorAdapter.notifyDataSetChanged();
+                    Toast.makeText(this, "Impossible de charger les docteurs", Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void setupClickListeners() {
-        // Actions temporaires : les vrais ecrans seront branches plus tard.
-        buttonNotifications.setOnClickListener(view ->
-                Toast.makeText(this, "Notifications a ajouter", Toast.LENGTH_SHORT).show()
-        );
+        buttonNotifications.setOnClickListener(view -> logoutUser());
 
         cardBookAppointment.setOnClickListener(view -> {
             // Ouvre le formulaire qui cree un document dans appointments.
@@ -120,9 +148,10 @@ public class PatientHomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        buttonAppointmentDetails.setOnClickListener(view ->
-                Toast.makeText(this, "Details du rendez-vous a ajouter", Toast.LENGTH_SHORT).show()
-        );
+        buttonAppointmentDetails.setOnClickListener(view -> {
+            Intent intent = new Intent(PatientHomeActivity.this, PatientAppointmentsActivity.class);
+            startActivity(intent);
+        });
 
         navHome.setOnClickListener(view ->
                 Toast.makeText(this, "Accueil patient", Toast.LENGTH_SHORT).show()
@@ -152,7 +181,7 @@ public class PatientHomeActivity extends AppCompatActivity {
 
         textGreeting.setText("Bonjour, Patient !");
 
-        // Lit users/{uid} pour afficher le prenom du patient.
+        // Lit user pour afficher le prenom du patient.
         firestore.collection("users")
                 .document(currentUser.getUid())
                 .get()
@@ -223,7 +252,7 @@ public class PatientHomeActivity extends AppCompatActivity {
         String time = getStringOrDefault(appointment, "time", "Heure non precisee");
         String status = getStringOrDefault(appointment, "status", "");
 
-        textAppointmentDateTime.setText(date + " \u00e0 " + time);
+        textAppointmentDateTime.setText(date + " à " + time);
         textAppointmentDoctor.setText(doctorName);
         textAppointmentSpecialty.setText(formatSpecialtyWithStatus(specialty, status));
     }
@@ -265,7 +294,7 @@ public class PatientHomeActivity extends AppCompatActivity {
     }
 
     private String extractFirstName(String fullName) {
-        // Transforme "Jean Dupont" en "Jean" pour le message de bienvenue.
+        // Transforme "Iheb Hkiri" en "Iheb" pour le message de bienvenue.
         if (fullName == null || fullName.trim().isEmpty()) {
             return "Patient";
         }
@@ -283,6 +312,14 @@ public class PatientHomeActivity extends AppCompatActivity {
         Intent intent = new Intent(PatientHomeActivity.this, LoginActivity.class);
         // Evite que l'utilisateur revienne a l'espace patient avec le bouton retour.
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private void logoutUser() {
+        firebaseAuth.signOut();
+        Intent intent = new Intent(PatientHomeActivity.this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
     }

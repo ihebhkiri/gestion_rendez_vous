@@ -3,6 +3,7 @@ package com.example.gestion_rendez_vous;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -31,6 +32,7 @@ public class DocteurActivity extends AppCompatActivity implements AppointmentAda
     private FirebaseFirestore firestore;
     private RecyclerView recyclerAppointments;
     private TextView textEmptyAppointments;
+    private ImageButton buttonDocteurLogout;
     private AppointmentAdapter appointmentAdapter;
     private final List<Appointment> appointments = new ArrayList<>();
 
@@ -63,12 +65,14 @@ public class DocteurActivity extends AppCompatActivity implements AppointmentAda
         // Recupere les vues principales de l'ecran docteur.
         recyclerAppointments = findViewById(R.id.recyclerAppointments);
         textEmptyAppointments = findViewById(R.id.textEmptyAppointments);
+        buttonDocteurLogout = findViewById(R.id.buttonDocteurLogout);
     }
 
     private void setupRecyclerView() {
         appointmentAdapter = new AppointmentAdapter(appointments, this);
         recyclerAppointments.setLayoutManager(new LinearLayoutManager(this));
         recyclerAppointments.setAdapter(appointmentAdapter);
+        buttonDocteurLogout.setOnClickListener(view -> logoutUser());
     }
 
     private void loadAppointments() {
@@ -173,6 +177,14 @@ public class DocteurActivity extends AppCompatActivity implements AppointmentAda
     private void redirectToLogin() {
         Intent intent = new Intent(DocteurActivity.this, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private void logoutUser() {
+        firebaseAuth.signOut();
+        Intent intent = new Intent(DocteurActivity.this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
     }

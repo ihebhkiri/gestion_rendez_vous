@@ -2,6 +2,7 @@ package com.example.gestion_rendez_vous;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -34,6 +35,7 @@ public class AdminActivity extends AppCompatActivity {
     private TextInputEditText editTextPassword;
     private TextInputEditText editTextConfirmPassword;
     private MaterialButton buttonCreateDoctor;
+    private ImageButton buttonAdminInfo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,10 +65,12 @@ public class AdminActivity extends AppCompatActivity {
         editTextPassword = findViewById(R.id.editTextPassword);
         editTextConfirmPassword = findViewById(R.id.editTextConfirmPassword);
         buttonCreateDoctor = findViewById(R.id.buttonCreateDoctor);
+        buttonAdminInfo = findViewById(R.id.buttonAdminInfo);
     }
 
     private void setupClickListeners() {
         buttonCreateDoctor.setOnClickListener(view -> createDoctor());
+        buttonAdminInfo.setOnClickListener(view -> logoutUser());
     }
 
     private void createDoctor() {
@@ -147,7 +151,7 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void saveDoctorInFirestore(String uid, String fullName, String email, String phone, String specialty) {
-        // Prepare le document users/{uid} avec le role docteur.
+        // Prepare le document user  avec le role docteur.
         Map<String, Object> doctor = new HashMap<>();
         doctor.put("uid", uid);
         doctor.put("fullName", fullName);
@@ -175,6 +179,14 @@ public class AdminActivity extends AppCompatActivity {
         firebaseAuth.signOut();
         Intent intent = new Intent(AdminActivity.this, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private void logoutUser() {
+        firebaseAuth.signOut();
+        Intent intent = new Intent(AdminActivity.this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
     }
